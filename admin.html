@@ -163,6 +163,18 @@ label{font-size:13px;font-weight:700;color:var(--muted)}
   <button class="btn ghost" style="width:100%" onclick="deleteAdminPin()">Purana adminPin Database se Delete Karo</button>
   <p class="note">Secure login chalne ke baad, rules paste karne se pehle ye ek baar kar do — settings customer ko dikhti hai, isliye purana PIN wahan rehna nahi chahiye.</p>
  </div>
+
+ <div class="card">
+  <h3 style="margin-top:0">📣 Sabko Notification Bhejo (Promo)</h3>
+  <p class="note">Ready message chuno ya apna likho, phir button dabao — <b>jinke Notification ON hain un sab customers</b> ko ~1 minute mein notification jayega. <span id="promoCount">Customer count check ho raha hai…</span></p>
+  <label>Ready message chuno</label>
+  <select id="promoPreset" onchange="fillPromoPreset()"></select>
+  <label>Title</label><input type="text" id="promoTitle" maxlength="80">
+  <label>Message</label><textarea id="promoBody" rows="2" maxlength="180"></textarea>
+  <button class="btn gold" style="width:100%" id="promoSendBtn" onclick="sendPromo()">📣 Sabko notification bhejo</button>
+  <p class="note" id="promoStatus"></p>
+  <p class="note">⚠️ Roz-roz mat bhejo — zyada notification se customer band kar dega. Hafte mein 1–2 baar, khaas offer ya tyohar par hi bhejo. Ye khud se auto nahi jata, sirf tumhare button dabane par jata hai.</p>
+ </div>
  <div class="card">
   <h3 style="margin-top:0">🔔 Order Alarm + Notification</h3>
   <p class="note">Naya order aane par <b>20 second tak tez ghanti</b> bajegi (upar laal patti par tap karne se band hogi) aur phone par <b>notification</b> aayega. Pehle ek baar neeche wala button dabakar notification ki permission do.</p>
@@ -338,7 +350,7 @@ async function tokenKeyFor(token){
 async function registerPushToken(){
  if(!auth){setPushStatus('pehle admin login karo, phir Push ON hoga.');return false}
  const vapidKey=getVapidKey();
- if(!vapidKey||vapidKey==='BJ3hgU2qn5UAGdmTGBlimgswa1azgnPWZbN5U0WdfwmGf-WLpnrirCZuiyPSAwwFDlPf5TvcGfDoZtGEuZx0eH4'){
+ if(!vapidKey||vapidKey==='PASTE_VAPID_PUBLIC_KEY_HERE'){
   setPushStatus('VAPID key nahi daali hai — Settings mein Firebase wali key paste karo.');
   toast('Pehle Settings mein VAPID key paste karo');return false;
  }
@@ -442,11 +454,67 @@ async function fbFetch(p,opts,retried){
  if(r.status===401||r.status===403){forceLogout('Session khatam ho gaya — dobara login karo.')}
  return r}
 async function fbGet(p){const r=await fbFetch(p);if(!r.ok)throw new Error(r.status);return r.json()}
+
+/* ---- Promo notification: admin tap kare to promoQueue mein, worker sabko bhejta hai ---- */
+const PROMO_PRESETS=[
+ ['🍮 Rasmalai','😋 Bhook lagi hai?','Prem Misthan ki taazi Rasmalai check karo — ghar baithe order karo!'],
+ ['🎂 Cake','🎂 Cake ka mood hai?','Fresh cream cake aur birthday cake ready hain — abhi order karo, ghar tak delivery!'],
+ ['🥨 Namkeen','☕ Chai ke saath kuch namkeen?','Taaza namkeen aur sev — shaam ki chai ke liye perfect!'],
+ ['🍬 Mithai','🍬 Meetha khane ka man hai?','Kaju Katli, Gulab Jamun, Cream Chop — taazi mithai ready hai!'],
+ ['🍽️ Khana / Dosa','🍽️ Garma-garam khana?','Masala Dosa, Paneer Chilli — restaurant ka khana ghar par!'],
+ ['🎁 Offer — Free Delivery','🎁 Aaj ka offer!','₹301 ya usse upar ke order par delivery bilkul FREE!'],
+ ['🎉 Birthday','🎉 Birthday aane wala hai?','Cake, cap, candle, decoration — sab kuch ek hi jagah, Prem Misthan par!'],
+ ['✏️ Apna message likho','','']
+];
+function fillPromoPreset(){
+ const sel=document.getElementById('promoPreset');if(!sel)return;
+ const p=PROMO_PRESETS[+sel.value||0];if(!p)return;
+ document.getElementById('promoTitle').value=p[1];
+ document.getElementById('promoBody').value=p[2];
+}
+function initPromoCard(){
+ const sel=document.getElementById('promoPreset');
+ if(sel&&!sel.options.length){
+  sel.innerHTML=PROMO_PRESETS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+  fillPromoPreset();
+ }
+}
+async function loadPromoCount(){
+ initPromoCard();
+ const el=document.getElementById('promoCount');if(!el||!auth)return;
+ try{
+  const d=await fbSend('GET','/customerTokens.json');
+  const n=Object.values(d||{}).filter(v=>v&&v.token&&v.enabled!==false).length;
+  el.textContent=n?`Abhi ${n} customer ke notification ON hain.`:'Abhi kisi customer ke notification ON nahi hain — pehle customer se website par "Notification ON karo" dabwao.';
+ }catch(_){el.textContent='Customer count nahi mila (internet check karo).'}
+}
+async function sendPromo(){
+ const title=document.getElementById('promoTitle').value.trim();
+ const body=document.getElementById('promoBody').value.trim();
+ const st=document.getElementById('promoStatus');
+ if(!title||!body){toast('Title aur message dono likho');return}
+ let last=0;try{last=+localStorage.getItem('pmbLastPromoAt')||0}catch(_){}
+ const minsAgo=last?Math.round((Date.now()-last)/60000):null;
+ const warn=(minsAgo!=null&&minsAgo<120)?`\n\n⚠️ Pichla promo ${minsAgo} minute pehle bheja tha — itni jaldi dobara bhejne se customer pareshan ho sakta hai.`:'';
+ if(!confirm(`Sab customers ko ye notification bheju?\n\n${title}\n${body}${warn}`))return;
+ const btn=document.getElementById('promoSendBtn');btn.disabled=true;btn.textContent='Bhej raha hai…';
+ try{
+  await fbSend('POST','/promoQueue.json',{title,body,status:'pending',createdAt:Date.now(),createdBy:(auth&&auth.email)||''});
+  try{localStorage.setItem('pmbLastPromoAt',String(Date.now()))}catch(_){}
+  toast('📣 Promo bhej diya ✓');
+  if(st)st.textContent='✓ Bhej diya — ~1 minute mein Notification ON wale sab customers ko mil jayega.';
+ }catch(e){
+  toast('Promo nahi gaya — internet/login check karke dobara try karo');
+  if(st)st.textContent='✖ Nahi gaya. Dobara try karo.';
+ }finally{btn.disabled=false;btn.textContent='📣 Sabko notification bhejo'}
+}
+
 async function fbSend(method,p,data){const r=await fbFetch(p,{method,headers:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});if(!r.ok)throw new Error(r.status);return r.json()}
 function imgSrc(p){return p.imgUrl||p.imgData||IMGS[p.id]||IMGS[String(p.imgKey||'').replace(/_/g,'-')]||IMGS.placeholder||''}
 function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
  document.getElementById('view-'+v).classList.add('on');
  ['orders','products','settings'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('on',x===v));
+ if(v==='settings')loadPromoCount();
  window.scrollTo(0,0)}
 const AUTH_ERR={'EMAIL_NOT_FOUND':'Ye email Firebase mein nahi hai. Pehle Firebase Console mein admin user banao.',
  'INVALID_PASSWORD':'Galat password. Dobara try karo.',
@@ -480,7 +548,7 @@ function enterAdmin(){
  document.getElementById('app').style.display='block';
  document.getElementById('tabs').style.display='flex';
  const em=document.getElementById('adminEmailShow');if(em)em.textContent=(auth&&auth.email)||'—';
- const vi=document.getElementById('vapidKeyInput');if(vi&&getVapidKey()!=='BJ3hgU2qn5UAGdmTGBlimgswa1azgnPWZbN5U0WdfwmGf-WLpnrirCZuiyPSAwwFDlPf5TvcGfDoZtGEuZx0eH4')vi.value=getVapidKey();
+ const vi=document.getElementById('vapidKeyInput');if(vi&&getVapidKey()!=='PASTE_VAPID_PUBLIC_KEY_HERE')vi.value=getVapidKey();
  if(notifSupported()&&Notification.permission==='granted')registerPushToken();
  unlockAudio();updateNotifBtns();keepScreenAwake();
  loadAll();
