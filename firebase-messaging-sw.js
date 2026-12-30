@@ -31,6 +31,7 @@ messaging.onBackgroundMessage((payload) => {
     body: d.body || (isCustomer ? 'Aapke order ka status badla hai' : 'Naya order aaya hai — admin kholo'),
     icon: isCustomer ? 'play-store-icon-512.png' : 'admin-icon-512.png',
     badge: isCustomer ? 'play-store-icon-512.png' : 'admin-icon-512.png',
+    ...(d.image ? { image: d.image } : {}),
     tag: d.tag || (isCustomer ? 'pmb-order-status' : 'pmb-new-order'),
     renotify: true,
     requireInteraction: d.requireInteraction ? d.requireInteraction === 'true' : !isCustomer,
