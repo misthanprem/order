@@ -1,7 +1,7 @@
 {
-  "name": "Prem Misthan Bhandar",
+  "name": "Prem Misthan",
   "short_name": "Prem Misthan",
-  "description": "Prem Misthan Bhandar — mithai, namkeen, cake aur khana online order karein",
+  "description": "Prem Misthan — mithai, namkeen, cake aur khana online order karein",
   "id": "/order/",
   "start_url": "/order/#home",
   "scope": "/order/",
