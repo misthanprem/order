@@ -753,7 +753,7 @@ const PNO={"cream-chop":"P-101","cream-roll":"P-102","cream-gulab-jamun":"P-103"
 function pno(p){return (p&&p.pno)||PNO[p&&p.id]||''}
 const isCandle=p=>p&&p.id==='age-candle';
 const candleImg=d=>'candle/'+d+'.jpg?v=1';
-const cleanAge=a=>String(a||'').replace(/\D/g,'').slice(0,3).replace(/^0+(?=\d)/,'');
+const cleanAge=a=>String(a||'').replace(/\D/g,'').slice(0,2).replace(/^0+(?=\d)/,'');
 const candleUnitPrice=p=>{const v=(p&&p.variants&&p.variants[0])||{};return Number(v.price)||20};
 const candlePrice=(p,age)=>candleUnitPrice(p)*Math.max(1,cleanAge(age).length);
 const candleLabel=age=>{const a=cleanAge(age);return 'Age '+a+' · '+a.split('').join(' + ')};
@@ -889,7 +889,7 @@ function openDetail(id,keep,skipHistory){
  <div class="pad"><h2 class="serif" style="margin:0;font-size:28px">${esc(name(p))} <span class="pnoTag" style="font-size:13px">${pno(p)}</span></h2>
  <p style="color:var(--muted);margin:8px 0 10px">${esc(desc(p))}</p>
  ${(()=>{const r=ratingInfo(p);return r?`<p style="margin:0 0 12px;font-weight:700;color:#8A6A24">⭐ ${r.avg.toFixed(1)} <span style="color:var(--muted);font-weight:600">(${r.count} ${lang==='hi'?'रेटिंग':'ratings'})</span></p>`:''})()}
- ${isCandle(p)?`<div class="candleAgeBox"><label>${lang==='hi'?'उम्र डालें':'Enter Age'}</label><input type="tel" inputmode="numeric" pattern="[0-9]*" id="candleAge" maxlength="3" placeholder="${lang==='hi'?'जैसे: 25':'e.g. 25'}" value="${esc(detailAge)}" oninput="updateCandleAge(this.value)"><div class="candleNote">${lang==='hi'?`हर नंबर कैंडल ${rs(candleUnitPrice(p))} · उम्र डालते ही उसी नंबर की कैंडल दिखेगी`:`${rs(candleUnitPrice(p))} per number candle · your age candle will show as you type`}</div></div>`
+ ${isCandle(p)?`<div class="candleAgeBox"><label>${lang==='hi'?'उम्र डालें':'Enter Age'}</label><input type="tel" inputmode="numeric" pattern="[0-9]*" id="candleAge" maxlength="2" placeholder="${lang==='hi'?'जैसे: 25':'e.g. 25'}" value="${esc(detailAge)}" oninput="updateCandleAge(this.value)"><div class="candleNote">${lang==='hi'?`हर नंबर कैंडल ${rs(candleUnitPrice(p))} · उम्र डालते ही उसी नंबर की कैंडल दिखेगी`:`${rs(candleUnitPrice(p))} per number candle · your age candle will show as you type`}</div></div>`
  :`<div>${p.variants.map((x,i)=>`<button class="chip ${i===detailVar?'on':''}" onclick="detailVar=${i};detailQty=1;openDetail('${p.id}',true,true)">${esc(x.label)} · ${rs(x.price)}</button>`).join('')}</div>`}
  ${isCake?`<div style="margin-top:8px"><label>${lang==='hi'?'केक पर नाम / मैसेज (वैकल्पिक)':'Name / Message on Cake (optional)'}</label><input type="text" id="cakeMsg" maxlength="40" placeholder="${lang==='hi'?'जैसे: Happy Birthday Rahul':'e.g. Happy Birthday Rahul'}" value="${esc(detailCakeMsg)}" oninput="detailCakeMsg=this.value"></div>`:''}
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
