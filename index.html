@@ -348,8 +348,18 @@ header h1{white-space:nowrap;font-size:clamp(23px,7vw,31px);line-height:1.12}
  .add{padding:7px 11px;font-size:13px}
  nav button{font-size:11px}
 }
+
+/* ===== Header top premium gold design (2 Jan 2027) ===== */
+header::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 24px);pointer-events:none;opacity:.6;background:radial-gradient(circle at 12px 12px,rgba(232,211,168,.38) 1.4px,transparent 2.2px),radial-gradient(circle at 26px 26px,rgba(193,154,75,.28) 1.2px,transparent 2px),linear-gradient(180deg,rgba(232,211,168,.14),transparent 78%);background-size:28px 28px,28px 28px,100% 100%}
+.topMotif{position:absolute;top:max(3px,calc(env(safe-area-inset-top) - 4px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:var(--sgold);font-family:Georgia,'Times New Roman',serif;font-size:13px;font-weight:700;letter-spacing:3px;line-height:1;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.35);white-space:nowrap;z-index:1}
+.topMotif::before,.topMotif::after{content:'';width:clamp(34px,14vw,64px);height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.topMotif::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.topMotif svg{width:20px;height:15px;flex:0 0 auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+header .hrow,header .search{position:relative;z-index:2}
+@media(max-width:340px){.topMotif{font-size:11px;letter-spacing:2px;gap:6px}.topMotif svg{width:17px}}
 </style></head><body>
 <header>
+ <div class="topMotif" aria-hidden="true"><svg viewBox="0 0 40 28" fill="none"><path d="M4 24 L7 8 L15 16 L20 4 L25 16 L33 8 L36 24 Z" fill="#E8D3A8" stroke="#C19A4B" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7" cy="6" r="2.4" fill="#E8D3A8"/><circle cx="20" cy="3" r="2.6" fill="#E8D3A8"/><circle cx="33" cy="6" r="2.4" fill="#E8D3A8"/></svg><span>PM</span></div>
  <div class="hrow"><div class="brandRow"><img class="brandLogo" src="logo.svg?v=1" alt="Prem Misthan logo" width="58" height="58"><div><h1 id="shopTitle">Prem Misthan</h1><div class="tag" id="shopTag">Sweets • Namkeen • Cake • Restaurant</div></div></div>
  <button id="langBtn" onclick="toggleLang()">हिन्दी</button></div>
  <div class="search">🔍<input id="q" oninput="render()" placeholder="Search cake, dosa, sweets..."></div>
