@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Prem Misthan">
-<link rel="manifest" href="manifest-customer.webmanifest?v=2">
-<link rel="apple-touch-icon" href="play-store-icon-512.png">
+<link rel="manifest" href="manifest-customer.webmanifest?v=3">
+<link rel="apple-touch-icon" href="logo.svg?v=1">
 <title>Prem Misthan — Order Online</title>
  <link rel="canonical" href="https://premmisthan.com/">
  <meta name="robots" content="index, follow">
@@ -17,7 +17,8 @@
 <meta property="og:description" content="Fresh sweets, namkeen, custom cakes & hot dosa in Shahpur, Bhojpur (802165). Order online now!">
 <meta property="og:image" content="https://user83868.na.imgto.link/public/20261224/b8a0ae18f2a7bec3547025c3-29-rasmalai-flavour-cake.jpg">
 <meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23742A32'/%3E%3Ctext x='50%25' y='56%25' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23E5CFA2' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="logo.svg?v=1">
+<link rel="shortcut icon" href="logo.svg?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -27,7 +28,7 @@ html{background:#221214}
 body{font-family:Inter,system-ui,'Noto Sans Devanagari',sans-serif;color:var(--cocoa);padding-bottom:calc(150px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;background:var(--cream);min-height:100vh;box-shadow:0 0 40px rgba(0,0,0,.45)}
 h1,h2,.serif{font-family:'Playfair Display',Georgia,serif}
 header{background:linear-gradient(160deg,var(--burg),var(--dburg));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 22px 22px}
-.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.brandRow{display:flex;align-items:center;gap:12px;min-width:0}.brandLogo{width:58px;height:58px;flex:0 0 58px;border-radius:14px;object-fit:cover;border:1.5px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.3);background:#551D23}@media(max-width:380px){.brandLogo{width:48px;height:48px;flex-basis:48px;border-radius:12px}.brandRow{gap:9px}}
 header h1{margin:0;font-size:27px;line-height:1.15}
 .tag{color:var(--sgold);font-size:13px;margin-top:4px}
 #langBtn{background:transparent;border:1.5px solid var(--gold);color:#fff;border-radius:999px;padding:7px 16px;font-size:15px;cursor:pointer;white-space:nowrap}
@@ -349,7 +350,7 @@ header h1{white-space:nowrap;font-size:clamp(23px,7vw,31px);line-height:1.12}
 }
 </style></head><body>
 <header>
- <div class="hrow"><div><h1 id="shopTitle">Prem Misthan</h1><div class="tag" id="shopTag">Sweets • Namkeen • Cake • Restaurant</div></div>
+ <div class="hrow"><div class="brandRow"><img class="brandLogo" src="logo.svg?v=1" alt="Prem Misthan logo" width="58" height="58"><div><h1 id="shopTitle">Prem Misthan</h1><div class="tag" id="shopTag">Sweets • Namkeen • Cake • Restaurant</div></div></div>
  <button id="langBtn" onclick="toggleLang()">हिन्दी</button></div>
  <div class="search">🔍<input id="q" oninput="render()" placeholder="Search cake, dosa, sweets..."></div>
 </header>

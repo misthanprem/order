@@ -11,6 +11,12 @@
   "theme_color": "#742A32",
   "icons": [
     {
+      "src": "logo.svg?v=1",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
       "src": "play-store-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
