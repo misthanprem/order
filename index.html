@@ -357,6 +357,17 @@ header::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(env
 .topMotif svg{width:20px;height:15px;flex:0 0 auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
 header .hrow,header .search{position:relative;z-index:2}
 @media(max-width:340px){.topMotif{font-size:11px;letter-spacing:2px;gap:6px}.topMotif svg{width:17px}}
+
+.relatedSec{padding:6px 0 22px}
+.relatedSec .relHead{padding:0 16px;margin:14px 0 4px}
+.relatedSec h3{margin:0;font-size:20px;color:#2E1D16}
+.relatedSec .relSub{margin:3px 0 10px;color:var(--muted);font-size:13px}
+.relatedRow{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.relatedRow::-webkit-scrollbar{display:none}
+.relatedRow .card{flex:0 0 152px;scroll-snap-align:start}
+.relatedRow .card .ph{height:118px}
+.relatedRow .card h3{font-size:14px;min-height:34px}
+@media(max-width:360px){.relatedRow .card{flex-basis:140px}.relatedRow{gap:10px;padding-left:12px;padding-right:12px}.relatedSec .relHead{padding:0 12px}}
 </style></head><body>
 <header>
  <div class="topMotif" aria-hidden="true"><svg viewBox="0 0 40 28" fill="none"><path d="M4 24 L7 8 L15 16 L20 4 L25 16 L33 8 L36 24 Z" fill="#E8D3A8" stroke="#C19A4B" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7" cy="6" r="2.4" fill="#E8D3A8"/><circle cx="20" cy="3" r="2.6" fill="#E8D3A8"/><circle cx="33" cy="6" r="2.4" fill="#E8D3A8"/></svg><span>PM</span></div>
@@ -771,7 +782,7 @@ function quickCardQty(id,delta){
  const cur=cart[k]?.qty||0;
  if(delta<0){
   if(cur<=1)delete cart[k];else cart[k].qty=cur-1;
-  save();render();return;
+  save();if(current==='detail'&&detailId)openDetail(detailId,true,true);else render();return;
  }
  addCart(id,dvi,1);
 }
@@ -813,10 +824,37 @@ function addCart(id,vi,qty,cakeMsg){
  if(curQty+qty>maxStk){toast(t('maxStock'));return}
  cart[k]={id,vi,qty:curQty+qty,cakeMsg:cleanMsg};
  trackInterest(id,5);
- save();toast(t('added'));if(current==='home')render();else{renderNav();renderCartBar()}}
+ save();toast(t('added'));if(current==='home')render();else if(current==='detail'&&detailId)openDetail(detailId,true,true);else{renderNav();renderCartBar()}}
+
+function relatedItems(p){
+ const words=x=>new Set(String((x.en||'')+' '+(x.hi||'')).toLowerCase().replace(/[^a-z0-9\u0900-\u097f ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!['cake','sweets','sweet','special','fresh','prem','misthan','pack','packet','piece','pieces','pcs'].includes(w)));
+ const pw=words(p);
+ const basePrice=(p.variants[defaultVarIndex(p)]||p.variants[0]||{}).price||0;
+ const complements={cake:['decoration'],decoration:['cake'],sweets:['namkeen','dairy'],namkeen:['sweets'],restaurant:['namkeen','sweets'],dairy:['sweets']};
+ const score=x=>{
+  let sc=0;
+  if(x.cat===p.cat)sc+=100;
+  else if((complements[p.cat]||[]).includes(x.cat))sc+=35;
+  const xw=words(x);pw.forEach(w=>{if(xw.has(w))sc+=18});
+  const xp=(x.variants[defaultVarIndex(x)]||x.variants[0]||{}).price||0;
+  if(basePrice>0&&xp>0)sc+=Math.max(0,20-Math.abs(Math.log(xp/basePrice))*14);
+  const r=ratingInfo(x);if(r)sc+=Math.min(10,r.avg*1.6)+Math.min(5,r.count/40);
+  sc+=Math.min(12,interestScore(x.id)/6);
+  if(x.inStock===false)sc-=90;
+  return sc;
+ };
+ return products.filter(x=>x&&x.id!==p.id&&!x.hidden&&Array.isArray(x.variants)&&x.variants.length&&(x.cat===p.cat||(complements[p.cat]||[]).includes(x.cat)))
+  .sort((a,b)=>(score(b)-score(a))||(randKey(a.id)-randKey(b.id))).slice(0,10);
+}
+function relatedHtml(p){
+ const rel=relatedItems(p);
+ if(!rel.length)return '';
+ return `<section class="relatedSec"><div class="relHead"><h3 class="serif">${lang==='hi'?'ये भी पसंद आ सकता है':'You may also like'}</h3><p class="relSub">${lang==='hi'?'मिलते-जुलते आइटम':'Related items'}</p></div><div class="relatedRow">${rel.map(card).join('')}</div></section>`;
+}
 function openDetail(id,keep,skipHistory){
  if(!isOpenNow()){toast(closedMsg());return}
  const p=products.find(x=>x.id===id);if(!p)return;
+ const _prevDetailId=detailId;
  if(!keep)trackInterest(id,2); /* dekha/click kiya — agli visit me upar */
  if(!keep||detailId!==id){detailVar=defaultVarIndex(p);detailQty=1;detailCakeMsg=''}detailId=id;const v=p.variants[detailVar]||p.variants[0];
  const maxStk=typeof v.stock==='number'&&v.stock>0?v.stock:99;
@@ -841,7 +879,7 @@ function openDetail(id,keep,skipHistory){
  ${p.inStock===false?`<button class="cta" disabled>${t('oos')}</button>`
  :`<button class="cta" onclick="if(!isOpenNow()){toast(closedMsg());return}addCart('${p.id}',${detailVar},${detailQty},detailCakeMsg);show('cart')">${lang==='hi'?'कार्ट में डालें':'Add to Cart'} · ${rs(v.price*detailQty)}</button>`}
  ${metaParts.length?`<div class="metaBox">${metaParts.join('')}</div>`:''}
- </div>`;show('detail',skipHistory)}
+ </div>${relatedHtml(p)}`;show('detail',skipHistory);if(!keep&&_prevDetailId&&_prevDetailId!==id)window.scrollTo(0,0)}
 function cartLines(){return Object.entries(cart).map(([k,c])=>{const p=products.find(x=>x.id===c.id);if(!p)return null;
  const v=p.variants[c.vi]||p.variants[0];return{k,p,v,qty:c.qty,cakeMsg:c.cakeMsg||'',amt:v.price*c.qty}}).filter(Boolean)}
 function totals(){const lines=cartLines(),subtotal=lines.reduce((a,l)=>a+l.amt,0);
